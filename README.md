@@ -19,6 +19,51 @@ Copyright 2025, Teradata. All Rights Reserved.
 General product information, including installation instructions, is available in the [Teradata Documentation website](https://docs.teradata.com/search/documents?query=Python+package+for+Generative-AI&sort=last_update&virtual-field=title_only&content-lang=en-US).
 
 ## Release Notes
+### Version 20.00.00.02
+  * This release exclusively supports Teradata managed V2 APIs for Vector Collection.
+  * To use the V1 enterprise Vector Store, users should downgrade their langchain-teradata package to version 20.00.00.01.
+  * New features introduced in this release require Database version 20.00.29.XX
+  * Updated methods for creating and managing TeradataVectorStore Collection:
+    * `from_documents(name, documents, embedding=None, **kwargs)`: Creates a new TeradataVectorStore instance, depending on the type of input documents. If the input is config containing PDF, CSV, JSON or Parquet files, a FILE-CONTENT-BASED or FILE-EMBEDDING-BASED collection is created. If the input is LangChain Document object(s), a CONTENT-BASED collection is created.
+
+    * `from_texts(name, texts, embedding=None, **kwargs)`: Creates a CONTENT-BASED TeradataVectorStore instance from raw text or a list of texts. Requires `create_context`.
+
+    * `from_datasets(name, data, embedding=None, **kwargs)`: Creates a CONTENT-BASED TeradataVectorStore instance from tables or DataFrames.
+
+    * `from_embeddings(name, data, **kwargs)`: Creates an EMBEDDING-BASED TeradataVectorStore instance from pre-embedded tables or DataFrames, specifying the embedding columns.
+    
+    * `add_documents(documents, **kwargs)`: 
+    Adds documents (PDFs, directories, or Langchain Documents) to an existing collection. Automatically creates the collection if it does not exist.
+
+    * `add_datasets(data, **kwargs)`: Adds tables or DataFrames to a CONTENT-BASED TeradataVectorStore instance. Creates the collection if needed.
+
+    * `add_embeddings(data, **kwargs)`: Adds embedding data to an EMBEDDING-BASED TeradataVectorStore instance. Creates the collection if it does not exists.
+
+    * `add_texts(texts, **kwargs)`: Adds raw text or list of texts to a CONTENT-BASED TeradataVectorStore instance or creates one if it does not exist. Requires `create_context`.
+
+    * `delete_documents(documents, **kwargs)`: Removes specified PDF files from the collection.
+
+    * `delete_datasets(data, **kwargs)`: Removes specified datasets from a CONTENT-BASED vector collection.
+
+    * `delete_embeddings(data, **kwargs)`: Removes pre embedded input tables from an existing EMBEDDING-BASED collection.
+
+    * `destroy()`: Destroys the vector collection and all associated data.
+
+    * `similarity_search(question, **kwargs)`: Performs similarity search on the TeradataVectorStore instance with the input question and SearchParams.
+
+    * `similarity_search_by_vector(**kwargs)`: Performs similarity search with an input question vector instead of a string.
+
+    * `prepare_response(similarity_results, question, prompt, **kwargs)`: Prepare a natural language response to the user using the input question and similarity_results provided by similarity_search().
+
+    * `ask(question, prompt, **kwargs)`: Performs similarity search in the vector store for the input question followed by preparing a natural language response to the user using interactive/batch mode.
+
+    * `as_retriever()`: Creates a TeradataVectorStoreRetriever instance that can be used to retrieve relevant documents and downstream Langchain chains.
+  
+  * Added the following methods to set the training parameters based on the "search_algorithm":
+    * `set_ivf_flat_search_params()` method to configure training parameters for the IVF_FLAT algorithm.
+    * `set_hnsw_search_params()` method to configure training parameters for the HNSW algorithm.
+    * `set_flat_search_params()` method to configure training parameters for the FLAT algorithm.
+
 ### Version 20.00.00.01
   * New features introduced in this release require Database version 20.00.28.XX
   * Added a method `rename_metadata_keys` to rename restricted metadata keys in Langchain Document objects.
